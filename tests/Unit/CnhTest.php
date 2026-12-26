@@ -8,7 +8,6 @@ use Capibr\Core\Exceptions\ValidationException;
 
 describe(Cnh::class, function () {
 
-    // Ported from identum's CNHValidation tests.
     it('validates CNH numbers as true (unmasked and with noise)', function () {
         expect((new Cnh('22522791508'))->isValid())->toBeTrue()
             ->and((new Cnh('12345678900'))->isValid())->toBeTrue()
@@ -73,7 +72,7 @@ describe(Cnh::class, function () {
         expect((new Cnh('22522791518'))->isValid())->toBeFalse();
     });
 
-    // Capibr tests.
+    // Testes da Capibr.
     it('gives every DV2 remainder its digit, without a DV1 overflow', function () {
         $cases = [
             '00000001460', '10000000091', '92000000092', '30000000053', '00000001244', '50000000015',
@@ -85,7 +84,7 @@ describe(Cnh::class, function () {
     });
 
     it('gives every DV2 remainder its adjusted digit when DV1 overflows', function () {
-        // Remainder 0 to 10 of the DV2 sum, in order: 0 -> 9, 1 -> 10 -> 0, 2 -> 0, ..., 10 -> 8.
+        // Resto de 0 a 10 da soma do DV2, em ordem: 0 -> 9, 1 -> 10 -> 0, 2 -> 0, ..., 10 -> 8.
         $cases = [
             '00000017409', '00000018200', '73000000000', '00000001801', '00000002602', '00000003403',
             '00000004204', '32000000005', '12100000006', '94100000007', '58000000008',

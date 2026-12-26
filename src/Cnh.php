@@ -10,20 +10,20 @@ use Capibr\Core\Contracts\ValidationResult;
 use Capibr\Core\Support\Random;
 
 /**
- * Validates the registration number of the Brazilian CNH (Carteira Nacional de
- * Habilitação): 9 base digits and 2 check digits.
+ * Valida o número de registro da CNH (Carteira Nacional de Habilitação):
+ * 9 dígitos de base e 2 dígitos verificadores.
  *
- * Check digits, over the 9 base digits:
- *  1. DV1: weighted sum with weights 9 down to 1, modulo 11. A remainder of 10 gives 0
- *     and marks DV1 as overflowed.
- *  2. DV2: weighted sum with weights 1 up to 9, modulo 11. When DV1 overflowed, 2 is
- *     subtracted, wrapping a negative result by adding 9 (so 0 becomes 9 and 1 becomes 10).
- *     A result of 10 gives 0.
+ * Dígitos verificadores, sobre os 9 dígitos de base:
+ *  1. DV1: soma ponderada com pesos de 9 a 1, módulo 11. Resto 10 dá 0 e marca
+ *     o DV1 como estourado.
+ *  2. DV2: soma ponderada com pesos de 1 a 9, módulo 11. Quando o DV1 estourou,
+ *     subtrai-se 2, somando 11 a um resultado negativo (assim 0 vira 9 e 1 vira 10).
+ *     Resultado 10 dá 0.
  *
- * The CNH has no canonical mask: format() returns the digits.
+ * A CNH não tem máscara canônica: format() devolve os dígitos.
  *
- * Use it as an object (`(new Cnh($value))->validate()`, with allow and deny lists)
- * or through the static shortcuts, which mirror the TypeScript helpers:
+ * Use como objeto (`(new Cnh($value))->validate()`, com listas de permissão e de bloqueio)
+ * ou pelos atalhos estáticos, que espelham os auxiliares do TypeScript:
  *
  * | PHP                      | TypeScript    |
  * | ------------------------ | ------------- |
@@ -37,39 +37,39 @@ use Capibr\Core\Support\Random;
  */
 final class Cnh extends AbstractValidatableDocument
 {
-    /** Validates $value and returns the rich result (valid, reason, normalized, meta). */
+    /** Valida $value e devolve o resultado completo (valid, reason, normalized, meta). */
     public static function validateValue(string $value): ValidationResult
     {
         return (new self($value))->validate();
     }
 
-    /** True when $value is a valid CNH registration number, with or without separators. */
+    /** True quando $value é um número de registro de CNH válido, com ou sem separadores. */
     public static function isValidValue(string $value): bool
     {
         return (new self($value))->isValid();
     }
 
-    /** The CNH has no mask: returns the digits of $value. */
+    /** A CNH não tem máscara: devolve os dígitos de $value. */
     public static function formatValue(string $value): string
     {
         return (new self($value))->format();
     }
 
-    /** Removes everything that is not a digit. */
+    /** Remove tudo o que não é dígito. */
     public static function stripValue(string $value): string
     {
         return (new self($value))->strip();
     }
 
     /**
-     * Generates a valid CNH registration number (11 digits, no mask).
+     * Gera um número de registro de CNH válido (11 dígitos, sem máscara).
      *
-     * @return string A number that always passes {@see validate()}.
+     * @return string Um número que sempre passa em {@see validate()}.
      */
     public static function generate(): string
     {
-        // A base of one digit repeated nine times gives that digit eleven times,
-        // which validation rejects as known_invalid, so it is drawn again.
+        // Uma base de um dígito repetido nove vezes dá esse dígito onze vezes, que a
+        // validação rejeita como known_invalid; por isso é sorteada de novo.
         do {
             $base = Random::randomDigits(9);
         } while (self::isRepeated($base));
@@ -86,12 +86,11 @@ final class Cnh extends AbstractValidatableDocument
     {
         $digits = $this->sanitize($this->raw());
 
-        // A CNH registration number has exactly 11 digits.
         if (strlen($digits) !== 11) {
             return ReasonCode::WrongLength;
         }
 
-        // The issuing authority does not use a number made of one digit repeated.
+        // O órgão emissor não usa número formado por um só dígito repetido.
         if (self::isRepeated($digits)) {
             return ReasonCode::KnownInvalid;
         }
@@ -100,8 +99,8 @@ final class Cnh extends AbstractValidatableDocument
     }
 
     /**
-     * The two check digits of the first 9 digits of $digits (the base), as a 2-character
-     * string. Any digit after the ninth is ignored.
+     * Os dois dígitos verificadores dos 9 primeiros dígitos de $digits (a base), como
+     * string de 2 caracteres. Os dígitos depois do nono são ignorados.
      */
     private static function checkDigits(string $digits): string
     {
@@ -117,8 +116,8 @@ final class Cnh extends AbstractValidatableDocument
         $dv2 = $sum2 % 11;
         if ($dv1 === 10) {
             $dv1 = 0;
-            // Subtract 2, adding 9 when the result is negative: the same as ($dv2 + 9) % 11
-            // for a remainder from 0 to 10.
+            // Subtrai 2, somando 11 quando o resultado é negativo: o mesmo que ($dv2 + 9) % 11
+            // para um resto de 0 a 10.
             $dv2 = ($dv2 + 9) % 11;
         }
         if ($dv2 === 10) {
@@ -128,7 +127,7 @@ final class Cnh extends AbstractValidatableDocument
         return $dv1 . $dv2;
     }
 
-    /** True when every character of $digits is the same (000..., 111..., and so on). */
+    /** True quando todos os caracteres de $digits são iguais (000..., 111... e assim por diante). */
     private static function isRepeated(string $digits): bool
     {
         return count(array_unique(str_split($digits))) === 1;
